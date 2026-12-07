@@ -127,20 +127,37 @@
       return el;
     }
 
-    const ENDPOINT = 'APPS_SCRIPT_WEB_APP_URL';
+    const ENDPOINT = "https://script.google.com/macros/s/AKfycbzpOTpI_BWqpusUob2Yigif1kZsNb0TnWFevFalkhJ_llinRi0uYXVmKPq__026o4vg/exec";
 
     async function request(method, value) {
-      const get = method === 'getSurvey';
-      const url = get ? ENDPOINT + '?format=json' : ENDPOINT;
+      const post = method === 'saveSurvey';
+      const url = post ? ENDPOINT : ENDPOINT + (method === 'getSurvey' ? '?format=json' : '?status=' + encodeURIComponent(value));
       const response = await fetch(url, {
-        method: get ? 'GET' : 'POST',
+        method: post ? 'POST' : 'GET',
         credentials: 'omit',
         redirect: 'follow',
         cache: 'no-store',
-        body: get ? undefined : JSON.stringify(value)
+        body: post ? JSON.stringify(value) : undefined
       });
       if (!response.ok) throw new Error('Сервис анкеты недоступен.');
       return response.json();
+    }
+
+    async function waitForSave(result) {
+      if (!result.pending) return result;
+      submit.textContent = 'Сохраняем ответы…';
+      submitStatus.textContent = 'Обычно это занимает до минуты.';
+      submitStatus.hidden = false;
+      for (let attempt = 0; attempt < 20; attempt++) {
+        await new Promise(resolve => setTimeout(resolve, 5000));
+        try {
+          result = await request('status', submissionId);
+          if (!result.pending) return result;
+        } catch {
+          // При кратком обрыве связи продолжаем проверять ту же отправку.
+        }
+      }
+      return result;
     }
 
     function drawQuestion(q, index) {
@@ -261,10 +278,14 @@
       submit.disabled = true;
       submit.textContent = 'Отправляем…';
       try {
-        const result = await request('saveSurvey', { id: submissionId, revision: survey.revision, answers });
+        const result = await waitForSave(await request('saveSurvey', { id: submissionId, revision: survey.revision, answers }));
         if (result.outdated) {
           submitStatus.textContent = 'Вопросы изменились. Обновите страницу, чтобы открыть новую версию.';
           submitStatus.hidden = false;
+          return;
+        }
+        if (result.pending) {
+          submitStatus.textContent = 'Ответы ещё сохраняются. Нажмите «Отправить ответы», чтобы проверить запись.';
           return;
         }
         if (!result.ok) throw new Error();
