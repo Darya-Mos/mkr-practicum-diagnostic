@@ -51,7 +51,9 @@
     input[type=checkbox] { appearance: none; border: 2px solid var(--ink); border-radius: 0; background: white; display: grid; place-content: center; }
     input[type=checkbox]:checked { background: var(--accent); border-color: var(--accent); }
     input[type=checkbox]:checked::after { content: ''; width: 7px; height: 4px; border: solid white; border-width: 0 0 2px 2px; transform: translateY(-1px) rotate(-45deg); }
-    textarea { width: 100%; min-height: 115px; padding: 10px 12px; resize: vertical; font: inherit; color: inherit; background: #fff; border: 1px solid #76736c; border-radius: 0; }
+    textarea, .short-answer { width: 100%; padding: 10px 12px; font: inherit; color: inherit; background: #fff; border: 1px solid #76736c; border-radius: 0; }
+    textarea { min-height: 115px; resize: vertical; }
+    .short-answer { max-width: 22rem; min-height: 44px; }
     :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
     .error { margin: 10px 0 0; font-size: .875rem; font-weight: 600; color: var(--accent); }
     .question:has(.error:not([hidden])) { border-color: var(--accent); }
@@ -203,9 +205,15 @@
       const options = element('div', 'options');
       const inputs = [];
       if (q.type === 'text') {
-        const input = element('textarea');
+        const autocomplete = q.id === 'Q00' ? 'given-name' : q.id === 'Q001' ? 'family-name' : '';
+        const input = autocomplete ? element('input', 'short-answer') : element('textarea');
         input.name = q.id;
-        input.rows = 3;
+        if (autocomplete) {
+          input.type = 'text';
+          input.autocomplete = autocomplete;
+        } else {
+          input.rows = 3;
+        }
         input.maxLength = survey.maxText;
         input.required = q.required;
         input.setAttribute('aria-labelledby', title.id);
