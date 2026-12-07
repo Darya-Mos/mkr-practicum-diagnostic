@@ -180,7 +180,7 @@
       number.setAttribute('aria-hidden', 'true');
       const title = element('span', '', q.title);
       title.id = q.id + '-title';
-      if (q.required) title.append(element('span', 'required', ' *'));
+      if (q.required) title.append(element('span', 'required', '\u00a0*'));
       legend.append(number, title);
       field.append(legend);
       const error = element('p', 'error', 'Ответьте на этот вопрос.');
