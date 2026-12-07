@@ -282,7 +282,11 @@
         submit.textContent = 'Отправить ответы';
       }
     });
-    load();
+    if (ENDPOINT === 'APPS_SCRIPT_WEB_APP_URL') {
+      loadText.textContent = 'Анкета готовится к запуску.';
+    } else {
+      load();
+    }
   </script>
 </body>
 </html>
