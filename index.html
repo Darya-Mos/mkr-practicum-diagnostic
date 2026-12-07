@@ -58,9 +58,33 @@
     button:hover:not(:disabled) { background: #961818; }
     button:disabled { opacity: .7; cursor: wait; }
     .message { padding: 24px; background: white; border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
-    .message h2 { font: 800 clamp(1.85rem, 4vw, 3rem)/1.08 var(--heading); margin: 0; }
     .message p { margin: 0; }
     .retry { margin-block-start: 16px; }
+    .completion {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+      min-height: 100svh;
+      padding: clamp(110px, 17vh, 180px) 5vw;
+      background: #f5f2ee;
+    }
+    .completion img {
+      position: absolute;
+      inset-block-start: clamp(20px, 4.8vh, 56px);
+      inset-inline-end: clamp(20px, 3.8vw, 72px);
+      width: clamp(84px, 12vw, 200px);
+      height: auto;
+    }
+    .completion h2 {
+      margin: 0;
+      text-align: center;
+      text-wrap: balance;
+      font: 800 clamp(2.15rem, 5.75vw, 6.4rem)/1.04 var(--heading);
+      letter-spacing: -.015em;
+    }
+    .completion h2:focus { outline: none; }
+    .completion h2 span { color: #97171b; }
     @media (max-width: 740px) {
       .wrap { width: calc(100% - 36px); }
       .mast .wrap { min-height: 64px; }
@@ -72,14 +96,15 @@
       .progress { margin-top: 14px; max-width: none; padding: 10px 12px; }
       .question { padding: 16px; margin-bottom: 18px; }
       .option { font-size: .9375rem; }
+      .completion h2 { font-size: clamp(2.35rem, 9.5vw, 4.2rem); }
     }
   </style>
 </head>
 <body>
-  <header class="mast">
+  <header class="mast" id="mast">
     <div class="wrap"><img class="brand" src="https://vibecoding.mkrobots.ru/assets/logo.png" alt="Мандрик, Казаков и роботы" width="86" height="66"></div>
   </header>
-  <main class="wrap">
+  <main class="wrap" id="survey-page">
     <div class="intro">
       <h1>Диагностика <span>перед практикумом</span></h1>
       <p class="guide" id="guide" hidden><span class="required" aria-hidden="true">*</span> Обязательные вопросы</p>
@@ -98,11 +123,12 @@
         <button type="submit" id="submit">Отправить ответы</button>
         <p id="submit-status" class="error" role="alert" hidden></p>
       </form>
-      <section id="done" class="message" hidden>
-        <h2 tabindex="-1">Спасибо, что прошли диагностику</h2>
-      </section>
     </div>
   </main>
+  <section id="done" class="completion" aria-labelledby="completion-title" hidden>
+    <img src="https://vibecoding.mkrobots.ru/assets/logo.png" alt="Мандрик, Казаков и роботы">
+    <h2 id="completion-title" tabindex="-1">Спасибо, что прошли <span>диагностику!</span></h2>
+  </section>
   <script>
     const form = document.getElementById('survey');
     const list = document.getElementById('questions');
@@ -115,7 +141,10 @@
     const progressBox = document.getElementById('progress-box');
     const progressLabel = document.getElementById('progress-label');
     const progress = document.getElementById('progress');
+    const mast = document.getElementById('mast');
+    const surveyPage = document.getElementById('survey-page');
     const done = document.getElementById('done');
+    const completionTitle = document.getElementById('completion-title');
     let survey, submissionId;
     let groups = [];
     let sending = false;
@@ -127,11 +156,11 @@
       return el;
     }
 
-    const ENDPOINT = "https://script.google.com/macros/s/AKfycbzpOTpI_BWqpusUob2Yigif1kZsNb0TnWFevFalkhJ_llinRi0uYXVmKPq__026o4vg/exec";
+    const ENDPOINT = 'https://script.google.com/macros/s/AKfycbzpOTpI_BWqpusUob2Yigif1kZsNb0TnWFevFalkhJ_llinRi0uYXVmKPq__026o4vg/exec';
 
     async function request(method, value) {
       const post = method === 'saveSurvey';
-      const url = post ? ENDPOINT : ENDPOINT + (method === 'getSurvey' ? '?format=json' : '?status=' + encodeURIComponent(value));
+      const url = post ? ENDPOINT : ENDPOINT + '?format=json';
       const response = await fetch(url, {
         method: post ? 'POST' : 'GET',
         credentials: 'omit',
@@ -141,23 +170,6 @@
       });
       if (!response.ok) throw new Error('Сервис анкеты недоступен.');
       return response.json();
-    }
-
-    async function waitForSave(result) {
-      if (!result.pending) return result;
-      submit.textContent = 'Сохраняем ответы…';
-      submitStatus.textContent = 'Обычно это занимает до минуты.';
-      submitStatus.hidden = false;
-      for (let attempt = 0; attempt < 20; attempt++) {
-        await new Promise(resolve => setTimeout(resolve, 5000));
-        try {
-          result = await request('status', submissionId);
-          if (!result.pending) return result;
-        } catch {
-          // При кратком обрыве связи продолжаем проверять ту же отправку.
-        }
-      }
-      return result;
     }
 
     function drawQuestion(q, index) {
@@ -278,21 +290,18 @@
       submit.disabled = true;
       submit.textContent = 'Отправляем…';
       try {
-        const result = await waitForSave(await request('saveSurvey', { id: submissionId, revision: survey.revision, answers }));
+        const result = await request('saveSurvey', { id: submissionId, revision: survey.revision, answers });
         if (result.outdated) {
           submitStatus.textContent = 'Вопросы изменились. Обновите страницу, чтобы открыть новую версию.';
           submitStatus.hidden = false;
           return;
         }
-        if (result.pending) {
-          submitStatus.textContent = 'Ответы ещё сохраняются. Нажмите «Отправить ответы», чтобы проверить запись.';
-          return;
-        }
-        if (!result.ok) throw new Error();
-        form.hidden = guide.hidden = progressBox.hidden = true;
+        // pending means the server has durably accepted the response.
+        if (result.ok !== true && result.pending !== true) throw new Error();
+        mast.hidden = surveyPage.hidden = true;
         done.hidden = false;
         window.scrollTo(0, 0);
-        done.querySelector('h2').focus({ preventScroll: true });
+        completionTitle.focus({ preventScroll: true });
       } catch {
         submitStatus.textContent = 'Не удалось отправить ответы. Они остались в форме. Попробуйте ещё раз.';
         submitStatus.hidden = false;
