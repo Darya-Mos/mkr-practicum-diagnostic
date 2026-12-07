@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Диагностика перед практикумом</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Roboto+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f8f7f3;
+      --ink: #171717;
+      --accent: #b91c1c;
+      --muted: #58554e;
+      --edge: #d7d3cb;
+      --heading: 'Roboto Condensed', 'Arial Narrow', sans-serif;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.5 'Golos Text', Arial, sans-serif; }
+    .mast { border-bottom: 1px solid var(--edge); }
+    .wrap { width: min(1190px, calc(100% - 72px)); margin-inline: auto; }
+    .mast .wrap { min-height: 83px; display: flex; align-items: center; }
+    .brand { display: block; width: 86px; height: 66px; object-fit: contain; object-position: left center; font-size: .75rem; }
+    main { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(32px, 7vw, 104px); padding-block: 51px 70px; align-items: start; }
+    .intro { position: sticky; top: 34px; }
+    h1 { font: 800 clamp(2.65rem, 5.4vw, 5.25rem)/.97 var(--heading); letter-spacing: -.035em; margin: 0; max-width: 8ch; }
+    h1 span { color: var(--accent); }
+    .guide { margin: 22px 0 0; padding-block-start: 18px; border-top: 2px solid var(--ink); max-width: 315px; color: var(--muted); }
+    .required { color: var(--accent); font-weight: 700; }
+    .progress { max-width: 315px; margin-block-start: 30px; padding: 14px 16px 16px; background: #fff; border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
+    .progress p { margin: 0 0 9px; font-size: .875rem; font-weight: 600; }
+    progress { width: 100%; height: 7px; display: block; appearance: none; border: 0; border-radius: 0; background: #e8e4de; color: var(--accent); }
+    progress::-webkit-progress-bar { background: #e8e4de; }
+    progress::-webkit-progress-value { background: var(--accent); }
+    progress::-moz-progress-bar { background: var(--accent); }
+    form { min-width: 0; }
+    .question { margin: 0 0 24px; padding: 23px 24px 24px; min-width: 0; background: #fff; border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); scroll-margin-top: 20px; }
+    fieldset { margin: 0; padding: 0; min-width: 0; border: 0; }
+    legend { display: flex; gap: 12px; align-items: flex-start; width: 100%; padding: 0; font: 700 clamp(1.38rem, 2.4vw, 1.85rem)/1.14 var(--heading); overflow-wrap: anywhere; }
+    .number { background: var(--accent); color: #fff; padding: 5px 7px; min-width: 34px; text-align: center; font-size: .93rem; line-height: 1.2; margin-top: 2px; }
+    .hint { margin: 8px 0 0; color: var(--muted); font-size: .875rem; white-space: pre-line; }
+    .options { display: grid; gap: 7px; margin-top: 17px; }
+    .option { display: flex; align-items: flex-start; gap: 12px; min-height: 43px; padding: 9px 11px; border: 1px solid var(--edge); cursor: pointer; overflow-wrap: anywhere; }
+    .option:hover { border-color: var(--ink); }
+    .option:has(input:checked) { border-color: var(--accent); background: #fff2ef; }
+    input[type=radio], input[type=checkbox] { flex: 0 0 auto; margin: .2em 0 0; width: 1.1rem; height: 1.1rem; accent-color: var(--accent); cursor: pointer; }
+    input[type=checkbox] { appearance: none; border: 2px solid var(--ink); border-radius: 0; background: white; display: grid; place-content: center; }
+    input[type=checkbox]:checked { background: var(--accent); border-color: var(--accent); }
+    input[type=checkbox]:checked::after { content: ''; width: 7px; height: 4px; border: solid white; border-width: 0 0 2px 2px; transform: translateY(-1px) rotate(-45deg); }
+    textarea { width: 100%; min-height: 115px; padding: 10px 12px; resize: vertical; font: inherit; color: inherit; background: #fff; border: 1px solid #76736c; border-radius: 0; }
+    :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+    .error { margin: 10px 0 0; font-size: .875rem; font-weight: 600; color: var(--accent); }
+    .question:has(.error:not([hidden])) { border-color: var(--accent); }
+    button { padding: 12px 20px; border: 2px solid var(--ink); background: var(--accent); color: #fff; font: 700 1rem 'Golos Text', Arial, sans-serif; min-height: 50px; box-shadow: 4px 4px 0 var(--ink); cursor: pointer; }
+    button:hover:not(:disabled) { background: #961818; }
+    button:disabled { opacity: .7; cursor: wait; }
+    .message { padding: 24px; background: white; border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
+    .message h2 { font: 800 clamp(1.85rem, 4vw, 3rem)/1.08 var(--heading); margin: 0; }
+    .message p { margin: 0; }
+    .retry { margin-block-start: 16px; }
+    @media (max-width: 740px) {
+      .wrap { width: calc(100% - 36px); }
+      .mast .wrap { min-height: 64px; }
+      .brand { width: 70px; height: 54px; }
+      main { grid-template-columns: 1fr; gap: 27px; padding-block: 26px 52px; }
+      .intro { position: static; }
+      h1 { font-size: clamp(2.5rem, 10vw, 4rem); max-width: none; }
+      .guide { margin-top: 12px; padding-top: 11px; max-width: none; }
+      .progress { margin-top: 14px; max-width: none; padding: 10px 12px; }
+      .question { padding: 16px; margin-bottom: 18px; }
+      .option { font-size: .9375rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="mast">
+    <div class="wrap"><img class="brand" src="https://vibecoding.mkrobots.ru/assets/logo.png" alt="Мандрик, Казаков и роботы" width="86" height="66"></div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <h1>Диагностика <span>перед практикумом</span></h1>
+      <p class="guide" id="guide" hidden><span class="required" aria-hidden="true">*</span> Обязательные вопросы</p>
+      <div class="progress" id="progress-box" hidden>
+        <p id="progress-label"></p>
+        <progress id="progress" aria-labelledby="progress-label" value="0" max="1"></progress>
+      </div>
+    </div>
+    <div>
+      <div class="message" id="load-status">
+        <p id="load-text" role="status">Загружаем вопросы…</p>
+        <button class="retry" id="retry" type="button" hidden>Повторить</button>
+      </div>
+      <form id="survey" novalidate hidden>
+        <div id="questions"></div>
+        <button type="submit" id="submit">Отправить ответы</button>
+        <p id="submit-status" class="error" role="alert" hidden></p>
+      </form>
+      <section id="done" class="message" hidden>
+        <h2 tabindex="-1">Спасибо, что прошли диагностику</h2>
+      </section>
+    </div>
+  </main>
+  <script>
+    const form = document.getElementById('survey');
+    const list = document.getElementById('questions');
+    const submit = document.getElementById('submit');
+    const submitStatus = document.getElementById('submit-status');
+    const loadStatus = document.getElementById('load-status');
+    const loadText = document.getElementById('load-text');
+    const retry = document.getElementById('retry');
+    const guide = document.getElementById('guide');
+    const progressBox = document.getElementById('progress-box');
+    const progressLabel = document.getElementById('progress-label');
+    const progress = document.getElementById('progress');
+    const done = document.getElementById('done');
+    let survey, submissionId;
+    let groups = [];
+    let sending = false;
+
+    function element(tag, className = '', value = '') {
+      const el = document.createElement(tag);
+      if (className) el.className = className;
+      if (value) el.textContent = value;
+      return el;
+    }
+
+    const ENDPOINT = 'APPS_SCRIPT_WEB_APP_URL';
+
+    async function request(method, value) {
+      const get = method === 'getSurvey';
+      const url = get ? ENDPOINT + '?format=json' : ENDPOINT;
+      const response = await fetch(url, {
+        method: get ? 'GET' : 'POST',
+        credentials: 'omit',
+        redirect: 'follow',
+        cache: 'no-store',
+        body: get ? undefined : JSON.stringify(value)
+      });
+      if (!response.ok) throw new Error('Сервис анкеты недоступен.');
+      return response.json();
+    }
+
+    function drawQuestion(q, index) {
+      const card = element('div', 'question');
+      const field = element('fieldset');
+      const legend = element('legend');
+      const number = element('span', 'number', String(index + 1).padStart(2, '0'));
+      number.setAttribute('aria-hidden', 'true');
+      const title = element('span', '', q.title);
+      title.id = q.id + '-title';
+      if (q.required) title.append(element('span', 'required', ' *'));
+      legend.append(number, title);
+      field.append(legend);
+      const error = element('p', 'error', 'Ответьте на этот вопрос.');
+      error.id = q.id + '-error';
+      error.hidden = true;
+      const hintText = q.hint || (q.type === 'multiple' ? 'Можно выбрать несколько вариантов.' : '');
+      if (hintText) {
+        const hint = element('p', 'hint', hintText);
+        hint.id = q.id + '-hint';
+        field.append(hint);
+        field.setAttribute('aria-describedby', hint.id);
+      }
+      const options = element('div', 'options');
+      const inputs = [];
+      if (q.type === 'text') {
+        const input = element('textarea');
+        input.name = q.id;
+        input.rows = 3;
+        input.maxLength = survey.maxText;
+        input.required = q.required;
+        input.setAttribute('aria-labelledby', title.id);
+        options.append(input);
+        inputs.push(input);
+      } else {
+        for (const value of q.options) {
+          const label = element('label', 'option');
+          const input = element('input');
+          input.type = q.type === 'multiple' ? 'checkbox' : 'radio';
+          input.name = q.id;
+          input.value = value;
+          input.required = q.required && q.type === 'single';
+          label.append(input, element('span', '', value));
+          options.append(label);
+          inputs.push(input);
+        }
+      }
+      field.append(options, error);
+      card.append(field);
+      list.append(card);
+      return { q, field, inputs, error };
+    }
+
+    function answer(group) {
+      if (group.q.type === 'text') return [group.inputs[0].value.trim()].filter(Boolean);
+      return group.inputs.filter(input => input.checked).map(input => input.value);
+    }
+
+    function showError(group, visible) {
+      group.error.hidden = !visible;
+      const ids = [group.q.hint || group.q.type === 'multiple' ? group.q.id + '-hint' : '',
+        visible ? group.error.id : ''].filter(Boolean).join(' ');
+      if (ids) group.field.setAttribute('aria-describedby', ids);
+      else group.field.removeAttribute('aria-describedby');
+      for (const input of group.inputs) {
+        if (visible) input.setAttribute('aria-invalid', 'true');
+        else input.removeAttribute('aria-invalid');
+      }
+    }
+
+    function updateProgress() {
+      const required = groups.filter(group => group.q.required);
+      if (!required.length) return;
+      const count = required.filter(group => answer(group).length).length;
+      progress.value = count;
+      progressLabel.textContent = 'Обязательных заполнено: ' + count + ' из ' + required.length;
+    }
+
+    async function load() {
+      loadText.textContent = 'Загружаем вопросы…';
+      retry.hidden = true;
+      try {
+        survey = await request('getSurvey');
+        if (!survey.questions.length) throw new Error();
+        submissionId = crypto.randomUUID();
+        groups = survey.questions.map(drawQuestion);
+        const required = groups.filter(group => group.q.required).length;
+        guide.hidden = progressBox.hidden = !required;
+        progress.max = required || 1;
+        loadStatus.hidden = true;
+        form.hidden = false;
+        updateProgress();
+      } catch {
+        loadText.textContent = 'Не удалось загрузить вопросы. Попробуйте ещё раз.';
+        retry.hidden = false;
+      }
+    }
+
+    retry.addEventListener('click', load);
+    form.addEventListener('input', () => {
+      for (const group of groups) if (!group.error.hidden && answer(group).length) showError(group, false);
+      updateProgress();
+    });
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (sending) return;
+      submitStatus.hidden = true;
+      const answers = groups.map(answer);
+      const missing = groups.filter((group, index) => group.q.required && !answers[index].length);
+      if (missing.length) {
+        missing.forEach(group => showError(group, true));
+        missing[0].inputs[0].focus();
+        return;
+      }
+      sending = true;
+      for (const group of groups) group.field.disabled = true;
+      submit.disabled = true;
+      submit.textContent = 'Отправляем…';
+      try {
+        const result = await request('saveSurvey', { id: submissionId, revision: survey.revision, answers });
+        if (result.outdated) {
+          submitStatus.textContent = 'Вопросы изменились. Обновите страницу, чтобы открыть новую версию.';
+          submitStatus.hidden = false;
+          return;
+        }
+        if (!result.ok) throw new Error();
+        form.hidden = guide.hidden = progressBox.hidden = true;
+        done.hidden = false;
+        window.scrollTo(0, 0);
+        done.querySelector('h2').focus({ preventScroll: true });
+      } catch {
+        submitStatus.textContent = 'Не удалось отправить ответы. Они остались в форме. Попробуйте ещё раз.';
+        submitStatus.hidden = false;
+      } finally {
+        sending = false;
+        for (const group of groups) group.field.disabled = false;
+        submit.disabled = false;
+        submit.textContent = 'Отправить ответы';
+      }
+    });
+    load();
+  </script>
+</body>
+</html>
